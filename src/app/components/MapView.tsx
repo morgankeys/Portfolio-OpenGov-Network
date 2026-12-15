@@ -4,7 +4,10 @@ import { setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Municipality } from "../data/municipalities";
 
-setWorkerUrl("https://unpkg.com/maplibre-gl@6.6.0/dist/maplibre-gl-worker.mjs");
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+
+// Serve the worker from this build so it always matches the installed maplibre-gl.
+setWorkerUrl(workerUrl);
 
 interface MapViewProps {
   municipalities: Municipality[];
@@ -22,29 +25,8 @@ export function MapView({ municipalities, onSelectMunicipality, selectedId }: Ma
 
     map.current = new maplibregl.Map({
       container: mapContainer.current,
-      style: {
-        version: 8,
-        sources: {
-          maptiler: {
-            type: "raster",
-            tiles: [
-              "https://api.maptiler.com/maps/dataviz/256/{z}/{x}/{y}.png?key=4B5CGFiaZOkdfrLjNsMi"
-            ],
-            tileSize: 256,
-            attribution: '&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-            maxzoom: 19
-          }
-        },
-        layers: [
-          {
-            id: "maptiler",
-            type: "raster",
-            source: "maptiler",
-            minzoom: 0,
-            maxzoom: 22
-          }
-        ]
-      },
+      // OpenFreeMap: free basemap tiles that need no API key.
+      style: "https://tiles.openfreemap.org/styles/positron",
       center: [-98.5795, 39.8283],
       zoom: 3.5
     });
@@ -105,6 +87,7 @@ export function MapView({ municipalities, onSelectMunicipality, selectedId }: Ma
         filter: ['has', 'point_count'],
         layout: {
           'text-field': '{point_count_abbreviated}',
+          'text-font': ['Noto Sans Bold'],
           'text-size': 14
         },
         paint: {
